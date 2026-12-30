@@ -4,7 +4,7 @@ MedCare is a Laravel app for billing and stock management at a pharmacy counter.
 
 [Run locally](#run-locally) · [Try a sale](#try-a-sale) · [Keyboard shortcuts](#keyboard-shortcuts) · [Stock](#stock-and-expiry) · [Receipts](#receipts-and-whatsapp)
 
-![MedCare dashboard showing three sample invoices, ₹460 in sales and the cash, UPI and card breakdown](docs/images/dashboard.png)
+![MedCare dashboard showing ₹295 today from ₹185 by card and ₹110 in cash, with an older ₹165 UPI invoice in sales records](docs/images/dashboard.png)
 
 ## Run locally
 
