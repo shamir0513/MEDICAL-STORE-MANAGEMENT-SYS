@@ -2,8 +2,8 @@
 @section('title','Dashboard')
 @section('content')
 <section class="hero">
-    <div><div class="date">{{ now('Asia/Kolkata')->format('l, j F Y') }}</div>
-    <h1>Sales overview</h1>
+    <div><div class="date">{{ $now->format('l, j F Y') }}</div>
+    <h1>{{ request('day') && request('day') !== $today ? 'Sales for '.date('d M Y',strtotime(request('day'))) : 'Daily sales overview' }}</h1>
     <a class="btn" href="{{ route('sales.create') }}"><span>＋</span> New invoice</a></div>
     <div class="art" aria-hidden="true">
         <div class="pack">@for($i=0;$i<8;$i++)<i></i>@endfor</div>
@@ -11,22 +11,24 @@
         <div class="capsule"></div><div class="tablet"></div>
     </div>
 </section>
-<section class="stats" aria-label="All-time totals">
+<section class="stats" aria-label="Daily totals">
     @foreach([['Total sales','₹ '.number_format($summary->revenue ?? 0,2),'M3 6h18v14H3zM3 7V4l14-2v4M21 11h-7v5h7'],['Total invoices',$summary->invoices,'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6M9 16h3'],['Medicines sold',$summary->units ?? 0,'M4 12l8-8a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8zM8 8l8 8']] as [$label,$value,$path])
     <article><div class="icon"><svg viewBox="0 0 24 24"><path d="{{ $path }}"/></svg></div>
     <div>{{ $label }}<strong>{{ $value }}</strong></div></article>
     @endforeach
 </section>
 <div class="till">
-<a href="/?day={{ now('Asia/Kolkata')->toDateString() }}">Today’s sales</a>
-@foreach($payments as $payment)
+<a href="/?day={{ $today }}">Today’s sales</a>
+@forelse($payments as $payment)
 <span>{{ $payment->payment_method ?? 'Unspecified' }} · <b>₹ {{ number_format($payment->amount,2) }}</b></span>
-@endforeach
+@empty
+<span>₹ 0.00 · No sales today</span>
+@endforelse
 <a href="/stock">{{ $low }} low or empty · {{ $expiring }} expired or due within 90 days ↗</a>
 </div>
 <section class="panel">
 <div class="tools">
-<div><h2>Sales records</h2><small>{{ request('day') ?: 'All dates' }} · Totals include all invoices for this period</small></div>
+<div><h2>Sales records</h2><small>{{ request('day') ?: 'All dates' }} · Overview totals cover {{ request('day') ?: 'today' }}</small></div>
 <form role="search">
 <input type="date" aria-label="Sale date" name="day" value="{{ request('day') }}">
 <select aria-label="Search by" name="scope"><option value="all">All fields</option><option value="customer" @selected(request('scope')==='customer')>Customer name</option></select>
@@ -61,5 +63,30 @@ Showing {{ $sales->firstItem() ?? 0 }}–{{ $sales->lastItem() ?? 0 }} of {{ $sa
 </div>
 </section>
 @endsection
-
-
+@push('scripts')
+<script>
+(() => {
+    const renderedDay = @json($today);
+    const india = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
+    const serverTime = {{ $now->getTimestamp() * 1000 }};
+    const opened = Date.now();
+    function checkDate(){
+        if (india.format(new Date(serverTime + Date.now() - opened)) === renderedDay) return;
+        const url = new URL(location.href);
+        if (url.searchParams.get('day') === renderedDay) {
+            url.searchParams.delete('day');
+            url.searchParams.delete('page');
+        }
+        location.replace(url);
+    }
+    const midnight = {{ $now->copy()->addDay()->startOfDay()->getTimestamp() * 1000 }};
+    setTimeout(checkDate, midnight - serverTime + 500);
+    window.addEventListener('pageshow', checkDate);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkDate();
+    });
+})();
+</script>
+@endpush

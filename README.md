@@ -78,7 +78,7 @@ These shortcuts work on the new sale page. Some laptop keyboards require the **F
 - **Invoices.** Add up to 50 lines, remove extra lines and review the running total. Selecting the same batch again increases its quantity. An unfinished search blocks checkout.
 - **Customers.** Enter a name for later lookup or explicitly choose walk-in. Add an optional prescription reference. The invoice number must be unique.
 - **Payment.** Record Cash, UPI or Card. Apply a flat rupee discount. Cash shortcuts include Exact, ₹100, ₹200 and ₹500. The counter shows change or a shortfall. Staff confirm electronic payments separately.
-- **Sales history.** Filter by sale date, search by invoice, medicine or customer, or choose **Customer name** to restrict matches. Open an invoice to reprint it. The dashboard shows revenue, invoice count, units sold and payment totals for the selected period. Text search filters the records while totals cover the whole period.
+- **Sales history.** Filter by sale date, search by invoice, medicine or customer, or choose **Customer name** to restrict matches. Open an invoice to reprint it. The overview shows today's revenue, invoice count and units sold by default. Selecting a date changes those cards. The payment bar always shows today's sales and refreshes at midnight in India (Asia/Kolkata). Sales records include all dates by default. Text search filters the records without changing the totals.
 
 ## Stock and expiry
 

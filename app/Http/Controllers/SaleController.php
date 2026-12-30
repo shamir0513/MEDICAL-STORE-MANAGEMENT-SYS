@@ -149,9 +149,12 @@ class SaleController extends Controller
     public function dashboard(Request $request)
     {
         $date = $request->validate(['day' => 'nullable|date_format:Y-m-d'])['day'] ?? null;
-        $period = DB::table('sales');
+        $now = now('Asia/Kolkata');
+        $today = $now->toDateString();
+        $period = DB::table('sales')->where('sale_date', $date ?: $today);
+        $records = DB::table('sales')->orderByDesc('id');
         if ($date) {
-            $period->where('sale_date', $date);
+            $records->where('sale_date', $date);
         }
         $summary = (clone $period)->selectRaw(
             'count(*) as invoices, sum(quantity) as units, sum(total_amount) as revenue'
@@ -161,7 +164,7 @@ class SaleController extends Controller
             $summary->units += array_sum(array_column(json_decode($json, true), 'quantity'));
         }
         $term = trim($request->string('q')->toString());
-        $records = $period->orderByDesc('id');
+
         if ($term !== '' && $request->input('scope') === 'customer') {
             $records->whereRaw('instr(lower(customer_name), lower(?)) > 0', [$term]);
         } elseif ($term !== '') {
@@ -174,7 +177,9 @@ class SaleController extends Controller
         }
 
         return view('dashboard', [
-            'payments'=>(clone $period)->selectRaw('payment_method, count(*) as bills, sum(total_amount) as amount')->groupBy('payment_method')->get(),
+            'now' => $now,
+            'today' => $today,
+            'payments'=>DB::table('sales')->where('sale_date', $today)->selectRaw('payment_method, count(*) as bills, sum(total_amount) as amount')->groupBy('payment_method')->get(),
             'low'=>DB::table('batches')->whereColumn('stock','<=','minimum')->count(),
             'expiring'=>DB::table('batches')->where('stock','>',0)->where('expiry','<=',now('Asia/Kolkata')->addDays(90)->toDateString())->count(),
             'summary' => $summary,
@@ -182,12 +187,3 @@ class SaleController extends Controller
         ]);
     }
 }
-
-
-
-
-
-
-
-
-
